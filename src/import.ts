@@ -5,7 +5,11 @@ import { PocketbookCloudHighlightsImporterPluginSettings } from './settings';
 
 const CFI = require('epub-cfi-resolver');
 
-function general_book_content(book: PocketbookCloudBook, folder: string) {
+export function sanitizeBookTitle(title: string): string {
+  return title.replace(/[\.#%&{}\\<>*\?/$!'":@+`|=]/g, '');
+}
+
+export function general_book_content(book: PocketbookCloudBook, folder: string) {
   const book_yaml_frontmatter = {
     title: book.title,
     authors: book.metadata.authors,
@@ -67,7 +71,7 @@ export class PocketbookCloudHighlightsImporter {
 
       const highlights = await Promise.all(highlightIds.map(highlightInfo => this.api_client.getHighlight(highlightInfo.uuid, book.fast_hash)));
       if (highlights.length > 0) {
-        const sanitized_book_title = book.title.replace(/[\.#%&{}\\<>*\?/$!'":@+`|=]/g, '');
+        const sanitized_book_title = sanitizeBookTitle(book.title);
         if (this.plugin.settings.flat_structure) {
           await this.writeFlatHighlights(book, sanitized_book_title, highlights);
         } else {
